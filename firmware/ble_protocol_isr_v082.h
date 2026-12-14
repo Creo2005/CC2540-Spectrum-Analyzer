@@ -1,0 +1,29 @@
+#ifndef BLE_PROTOCOL_H
+#define BLE_PROTOCOL_H
+
+#include "protocol.h"
+
+#define PROTO_BLE_START       0x10U
+#define PROTO_BLE_STOP        0x11U
+#define PROTO_BLE_GET_STATUS  0x12U
+#define PROTO_BLE_PACKET      0x91U
+#define PROTO_BLE_STATUS      0x92U
+#define PROTO_BLE_ISR_GET_STATUS 0x13U
+#define PROTO_BLE_ISR_STATUS     0x93U
+#define PROTO_BLE_CHANNEL_GET_STATUS 0x14U
+#define PROTO_BLE_CHANNEL_STATUS     0x94U
+
+#define PROTO_CAP_BLE         0x0004U
+
+#define BLE_PACKET_FIXED_SIZE 14U
+#define BLE_PACKET_MIN_DATA   5U
+#define BLE_PACKET_MAX_DATA   68U
+#define BLE_PACKET_MAX_PAYLOAD 82U
+
+#define BLE_FW_MAJOR 0U
+#define BLE_FW_MINOR 8U
+#define BLE_FW_PATCH 2U
+
+#endif
+
+

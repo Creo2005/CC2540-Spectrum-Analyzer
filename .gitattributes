@@ -1,0 +1,7 @@
+* text=auto
+*.hex -text
+*.ico binary
+*.ps1 text eol=crlf
+*.tsv -text
+*.rs text eol=lf
+*.md text eol=lf

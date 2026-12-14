@@ -1,0 +1,8 @@
+Company IDs from https://github.com/NordicSemiconductor/bluetooth-numbers-database/blob/master/v1/company_ids.json
+Snapshot 2026-12-14. Reserved 0xffff excluded. Common company names shortened for display.
+See Nordic-LICENSE.txt. Include this notice and the license with binary distributions.
+Public address assignments from IEEE Registration Authority
+https://standards-oui.ieee.org/oui/oui.csv
+https://standards-oui.ieee.org/oui28/mam.csv
+https://standards-oui.ieee.org/oui36/oui36.csv
+Only organization names and prefixes. Private and umbrella entries omitted.

@@ -1,0 +1,20 @@
+[package]
+name = "cc2540-spectrum"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+eframe = { version = "0.38.0", default-features = false, features = ["default_fonts", "clipboard", "glow", "x11", "wayland", "persistence"] }
+egui_plot = { version = "0.39.0", features = ["serde"] }
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+rfd = "0.18.0"
+serde = { version = "1", features = ["derive"] }
+serialport = "4.10.1"
+
+[[bin]]
+name = "cc2540-gui"
+path = "src/gui.rs"
+
+[[example]]
+name = "combined_wire_test"
+path = "../firmware/combined_wire_test.rs"
