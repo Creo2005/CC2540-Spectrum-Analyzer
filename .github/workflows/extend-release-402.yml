@@ -1,0 +1,69 @@
+name: Add cross-platform packages to v4.0.2
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: publish-v4.0.2
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify source and successful builds
+        run: |
+          set -euo pipefail
+          for run in 49388201063 49391986156; do
+            sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq 'select(.conclusion=="success") | .head_sha')
+            test -n "$sha"
+            gh api "repos/$GITHUB_REPOSITORY/compare/v4.0.2...$sha" > compare.json
+            jq -e '(.files | length < 300) and all(.files[]; (.filename | startswith(".github/workflows/")) or .filename == "README.md" or .filename == "README.uk.md")' compare.json
+          done
+          gh release view v4.0.2 -R "$GITHUB_REPOSITORY" --json isDraft,isPrerelease | jq -e '(.isDraft == false) and .isPrerelease'
+      - name: Download existing successful builds
+        run: |
+          set -euo pipefail
+          mkdir -p incoming out old
+          gh run download 49388201063 -R "$GITHUB_REPOSITORY" -D incoming
+          gh run download 49391986156 -R "$GITHUB_REPOSITORY" -D incoming
+          for arch in Intel ARM64; do
+            cp "incoming/CC2540-GUI-macOS-$arch/CC2540-GUI-macOS-$arch.zip" "out/CC2540-GUI-v4.0.2-macOS-$arch.zip"
+          done
+          cp incoming/CC2540-GUI-Linux-x64/CC2540-GUI-Linux-x64.tar.gz out/CC2540-GUI-v4.0.2-Linux-x64.tar.gz
+          gh release download v4.0.2 -R "$GITHUB_REPOSITORY" -D old
+          (cd old && sha256sum -c SHA256SUMS.txt)
+          for f in out/*; do
+            if test -e "old/$(basename "$f")"; then cmp "$f" "old/$(basename "$f")"; fi
+          done
+          (cd out && sha256sum CC2540-GUI-* > SHA256SUMS-cross-platform.txt)
+      - name: Publish additional assets without replacing binaries
+        run: |
+          set -euo pipefail
+          for f in out/*; do
+            if test -e "old/$(basename "$f")"; then
+              cmp "$f" "old/$(basename "$f")"
+            else
+              gh release upload v4.0.2 "$f" -R "$GITHUB_REPOSITORY"
+            fi
+          done
+          gh release view v4.0.2 -R "$GITHUB_REPOSITORY" --json body --jq .body > notes.md
+          if ! grep -Fq '## Experimental macOS and Linux builds' notes.md; then
+            cat >> notes.md <<'EOF'
+
+          ## Experimental macOS and Linux builds
+
+          - macOS Intel x64 and Apple Silicon ARM64: ZIP archives.
+          - Linux x64 (Ubuntu 24.04): TAR.GZ archive.
+          - Built and tested by GitHub Actions; physical dongle operation on these platforms is not yet verified.
+          - Source code matches v4.0.2; only workflow and README changes differ.
+          - Additional archive checksums: SHA256SUMS-cross-platform.txt.
+
+          ## Експериментальні збірки macOS та Linux
+
+          Компіляція й автоматичні тести успішні. Роботу з фізичним донглом ще не перевірено. Контрольні суми нових архівів наведено в SHA256SUMS-cross-platform.txt.
+          EOF
+            gh release edit v4.0.2 -R "$GITHUB_REPOSITORY" --notes-file notes.md
+          fi
