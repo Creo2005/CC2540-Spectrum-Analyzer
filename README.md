@@ -25,6 +25,36 @@ Windows 10/11 x64 is the target platform. Other operating systems are untested. 
 | Packet History | Inspect decoded fields and bytes. Export PCAP for Wireshark or CSV for spreadsheets. |
 | Diagnostics | Compare channel counts, radio errors, DMA transfers and USB queue statistics. |
 
+## Hardware
+
+| CC2540F256 USB dongle | CC Debugger connection |
+| --- | --- |
+| ![CC2540 USB dongle](docs/images/hardware/dongle.jpg) | ![CC Debugger, adapter and dongle](docs/images/hardware/debugger.jpg) |
+
+A CC Debugger is required for the first flash. Verify the pinout and power wiring using the [step-by-step installation guide](docs/installation.en.md). Once programmed, the dongle operates independently over USB.
+
+## Application screenshots
+
+### BLE Scanner
+
+Passively receive BLE advertisements, filter devices and inspect RSSI and advertising data.
+
+![BLE Scanner](docs/images/gui/scanner.png)
+
+### Packet History
+
+Inspect decoded fields and raw packet bytes, and export PCAP or CSV.
+
+![Packet History](docs/images/gui/packet.png)
+
+### Diagnostics
+
+Inspect receiver, channel, DMA, USB and queue counters.
+
+![Diagnostics](docs/images/gui/diagnostics.png)
+
+BLE screenshots use synthetic data for privacy; spectrum plots replay recorded measurements. See the [illustrated user guide](docs/user-guide.en.md) for more examples.
+
 ## Documentation
 
 - [Equipment, wiring, backup, programming and troubleshooting](docs/installation.en.md)
