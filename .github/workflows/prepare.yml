@@ -1,0 +1,23 @@
+name: Prepare v4.0.2
+on:
+  push:
+    branches: ['release-tools/prepare-402']
+permissions:
+  contents: write
+  actions: write
+jobs:
+  tag:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Create exactly one immutable source tag and dispatch its build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$GH_REPO" = "Creo2005/CC2540-Spectrum-Analyzer"
+          sha=71d82e22ba06ccf58e4a3e770248cb3b09a53ecc
+          test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$sha"
+          gh api --method POST "repos/$GH_REPO/git/refs" -f ref=refs/tags/v4.0.2 -f sha="$sha" --jq .ref
+          test "$(gh api "repos/$GH_REPO/commits/v4.0.2" --jq .sha)" = "$sha"
+          gh workflow run release.yml --ref v4.0.2 -f tag=v4.0.2
