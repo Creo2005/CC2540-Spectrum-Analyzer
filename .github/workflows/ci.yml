@@ -1,0 +1,46 @@
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned SDCC and Rust, check MSVC
+        run: ./tools/setup.ps1
+      - name: Build firmware
+        run: |
+          New-Item -ItemType Directory reports
+          ./firmware/build_combined.ps1 2>&1 | Tee-Object reports/sdcc.txt
+      - name: Validate memory, image and documentation
+        run: python tools/check.py | Tee-Object reports/memory.txt
+      - name: Rust tests
+        run: cargo test --locked --manifest-path host/Cargo.toml 2>&1 | Tee-Object reports/rust.txt
+      - name: Simulate firmware and decode both streams
+        run: ./firmware/test_combined.ps1 2>&1 | Tee-Object reports/simulation.txt
+      - name: Build Windows x64 GUI
+        run: cargo build --locked --release --manifest-path host/Cargo.toml --bin cc2540-gui
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports
+          path: |
+            reports/
+            build/combined402/combined402.mem
+            build/combined402/combined402.map
+            build/combined402/*.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: binaries
+          if-no-files-found: error
+          path: |
+            build/combined402/combined402.hex
+            host/target/release/cc2540-gui.exe
