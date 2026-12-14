@@ -25,6 +25,36 @@
 | Packet History | Переглядайте поля та байти пакетів. Експортуйте PCAP для Wireshark або CSV для таблиць. |
 | Diagnostics | Порівнюйте лічильники каналів, помилки радіоприймача, передавання DMA та стан USB-черги. |
 
+## Обладнання
+
+| USB-донгл CC2540F256 | Підключення CC Debugger |
+| --- | --- |
+| ![CC2540 USB Dongle](docs/images/hardware/dongle.jpg) | ![CC Debugger, адаптер і донгл](docs/images/hardware/debugger.jpg) |
+
+Для першого запису потрібен CC Debugger. Перед підключенням перевірте розпіновку та живлення за [покроковою інструкцією](docs/installation.uk.md). Після прошивання донгл працює самостійно через USB.
+
+## Інтерфейс програми
+
+### BLE Scanner
+
+Пасивне приймання рекламних пакетів BLE, фільтрація пристроїв, перегляд RSSI та рекламних даних.
+
+![BLE Scanner](docs/images/gui/scanner.png)
+
+### Packet History
+
+Перегляд декодованих полів і сирих байтів пакетів, експорт PCAP та CSV.
+
+![Packet History](docs/images/gui/packet.png)
+
+### Diagnostics
+
+Лічильники приймача, каналів, DMA, USB та черг.
+
+![Diagnostics](docs/images/gui/diagnostics.png)
+
+Скриншоти BLE використовують синтетичні дані для захисту приватності; графіки спектра відтворюють записані вимірювання. Більше прикладів — у [посібнику користувача](docs/user-guide.uk.md).
+
 ## Документація
 
 - [Обладнання, контакти, резервування, запис і усунення проблем](docs/installation.uk.md)
