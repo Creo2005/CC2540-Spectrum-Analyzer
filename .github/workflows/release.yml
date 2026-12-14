@@ -1,0 +1,85 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing vMAJOR.MINOR.PATCH tag pointing to the selected commit
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: publish-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: version
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(git rev-parse "refs/tags/$TAG^{commit}")" = "$GITHUB_SHA"
+          python3 tools/package.py "$TAG" --check
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+  build:
+    needs: validate
+    uses: ./.github/workflows/ci.yml
+  publish:
+    needs: [validate, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.validate.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          path: incoming
+      - name: Package this run and check hashes
+        run: |
+          test "$(git rev-parse "refs/tags/$TAG^{commit}")" = "$GITHUB_SHA"
+          python3 tools/package.py "$TAG"
+          cd out
+          sha256sum -c SHA256SUMS.txt
+      - name: Publish without replacing assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"
+          if gh release view "$TAG" --json isDraft,assets > existing.json; then
+            if jq -e '.isDraft == false' existing.json; then
+              echo 'Published release left intact'
+              mkdir previous
+              gh release download "$TAG" -D previous
+              cd previous
+              sha256sum -c SHA256SUMS.txt
+              grep -F "$GITHUB_SHA" Build-report.txt
+              for f in ../out/*; do test -s "$(basename "$f")"; done
+              exit 0
+            fi
+            jq -e '.assets | length == 0' existing.json || { echo 'Review existing draft assets first'; exit 1; }
+            gh release upload "$TAG" out/*
+          else
+            gh release create "$TAG" --verify-tag --draft --prerelease --title "CC2540 $TAG | Spectrum Analyzer and BLE Scanner" --notes "Windows x64. Extract the Complete ZIP for both guides, the desktop app and firmware. Back up your dongle before flashing. Hardware validation is ongoing. Built from $GITHUB_SHA by Actions run $GITHUB_RUN_ID." out/*
+          fi
+          gh release edit "$TAG" --prerelease --draft=false
+          gh release view "$TAG" --json isDraft,isPrerelease,assets,url > published.json
+          jq -e '(.isDraft == false) and .isPrerelease and (.assets|length == 5)' published.json
+          gh release download "$TAG" -D verify
+          for f in out/*; do cmp "$f" "verify/$(basename "$f")"; done
+          jq -r '.url, .assets[].name' published.json

@@ -28,6 +28,8 @@ jobs:
         run: ./firmware/test_combined.ps1 2>&1 | Tee-Object "$env:GITHUB_WORKSPACE/reports/simulation.txt"
       - name: Build Windows x64 GUI
         run: cargo build --locked --release --manifest-path host/Cargo.toml --bin cc2540-gui
+      - name: Collect Windows dependency notices
+        run: python tools/notices.py
       - uses: actions/upload-artifact@v6
         if: always()
         with:
@@ -44,4 +46,5 @@ jobs:
           path: |
             build/combined402/combined402.hex
             host/target/release/cc2540-gui.exe
+
 

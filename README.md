@@ -1,43 +1,39 @@
 # CC2540 Spectrum Analyzer & BLE Scanner
 
-[Українська](README.uk.md) · [Protocol](docs/protocol.md) · [Test results](docs/validation.md) · [Releases](https://github.com/Creo2005/CC2540-Spectrum-Analyzer/releases)
+[English](README.md) · [Українська](README.uk.md)
 
-**Combined firmware 4.0.2 · Windows x64 · experimental**
+[![CI](https://github.com/Creo2005/CC2540-Spectrum-Analyzer/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Creo2005/CC2540-Spectrum-Analyzer/actions/workflows/ci.yml) [![v4.0.2 Pre-release](https://img.shields.io/badge/v4.0.2-Pre--release-orange)](https://github.com/Creo2005/CC2540-Spectrum-Analyzer/releases/tag/v4.0.2) ![Windows x64](https://img.shields.io/badge/Windows_10%2F11-x64-blue)
 
-Use one TI CC2540 USB dongle to inspect 2.4 GHz signal strength or capture legacy Bluetooth Low Energy advertisements. The desktop application uses Rust and egui. The two modes share one radio. Stop the current mode before switching.
+Turn a TI CC2540 USB dongle into a 2.4 GHz signal monitor and a passive Bluetooth Low Energy scanner. Use the graph to spot busy frequencies or inspect the advertisements nearby devices choose to send.
 
-| View | What it shows |
+**[Download the complete Windows package](https://github.com/Creo2005/CC2540-Spectrum-Analyzer/releases/download/v4.0.2/CC2540-Complete-v4.0.2-Windows-x64.zip)** · [All downloads and checksums](https://github.com/Creo2005/CC2540-Spectrum-Analyzer/releases/tag/v4.0.2)
+
+Windows 10/11 x64 is the target platform. Other operating systems are untested. This pre-release has passed short hardware checks. Extended validation is pending. No compiler, Git or programming experience is needed for the ready-made package.
+
+## Your first scan
+
+1. Extract the complete ZIP to a folder. Start with the [illustrated setup guide](docs/installation.en.md).
+2. A stock dongle needs a CC Debugger for the first installation. Back up its original contents before erasing anything. Skip programming if the dongle already runs Combined 4.0.2.
+3. Connect the programmed dongle by USB, run `cc2540-gui.exe`, select its COM port and press **START**. Press **STOP** before switching between spectrum and BLE. Only one mode can use the radio at a time.
+
+![Spectrum Analyzer](docs/images/gui/spectrum.png)
+
+| View | What you can do |
 | --- | --- |
-| Spectrum Analyzer | 40 RSSI points from 2402 to 2480 MHz in 2 MHz steps, min/mean/max, peak hold, waterfall, PNG and CSV export |
-| BLE Scanner | Channels 37, 38 and 39, names, company and service IDs, type hints, RSSI history, saved names and signal changes |
-| Packet History | Advertising fields, raw PDU bytes and PCAP/CSV export |
-| Diagnostics | Reception, DMA, channel switching, queue and transport counters |
+| Spectrum Analyzer | Compare 40 RSSI points from 2402 to 2480 MHz at 2 MHz intervals. View MIN, AVG, MAX, MAX HOLD and a waterfall. Export PNG and CSV. |
+| BLE Scanner | Receive legacy advertisements on channels 37, 38 and 39. Filter devices, save names, inspect signal history and compare RSSI changes. |
+| Packet History | Inspect decoded fields and bytes. Export PCAP for Wireshark or CSV for spreadsheets. |
+| Diagnostics | Compare channel counts, radio errors, DMA transfers and USB queue statistics. |
 
-## Start on Windows
+## Documentation
 
-1. If the dongle already runs 4.0.2, leave its flash intact. Otherwise back up the full device before programming. The [Intel HEX](dist/combined402.hex) is for the CC2540. Flashing erases the existing application. Use a CC Debugger and verify the write with SmartRF Flash Programmer.
-2. Extract the Windows package and start `cc2540-gui.exe`. Select the CDC port for VID 1FFB / PID 2200. The port number can change.
-3. Choose a view and start scanning. Close other programs using the same port. In BLE Scanner, select an address to inspect it. **Find Device** compares fresh RSSI with a baseline. It does not measure distance.
+- [Equipment, wiring, backup, programming and troubleshooting](docs/installation.en.md)
+- [Illustrated user guide](docs/user-guide.en.md)
+- [Developer guide and GitHub Actions](docs/building.en.md)
+- [USB protocol](docs/protocol.md) · [Test results](docs/validation.md) · [Changes](CHANGELOG.md)
+- [Licenses and publication blockers](docs/licenses.md)
 
-The receiver only listens to advertisements. A connected device may stop advertising. Random addresses may change. Company IDs identify the owner of an advertising data format, and public MAC prefixes identify an address registrant. Neither guarantees the retail brand. Windows Bluetooth inventory is separate from radio observations.
+## Limits
 
-## Build from source
+RSSI shows relative received power. It cannot identify a transmitter or measure distance reliably. Channel overlays are guides. The scanner does not follow connections or receive Bluetooth Classic audio. A device can stop advertising or change address. Type, company and address hints do not prove identity. Only collect data you are authorized to use. Review captures before sharing.
 
-Run from the repository root in PowerShell. Install stable Rust with MSVC, Visual Studio C++ build tools and Windows SDK for the desktop application. The firmware requires SDCC 4.6.0 with sdas8051 and packihx. Simulation uses s51 and Cargo. All paths below are relative.
-
-```powershell
-cargo test --locked --manifest-path host/Cargo.toml
-cargo build --release --locked --manifest-path host/Cargo.toml --bin cc2540-gui
-.\firmware\build_combined.ps1
-.\firmware\test_combined.ps1
-```
-
-The GUI is in `host/target/release/` by default. Firmware output goes to `build/combined402/`. The test script consumes the objects from the preceding build. Neither script programs hardware. See [validation](docs/validation.md) for optional live checks.
-
-## Source map and rights
-
-- `firmware/` contains the mode controller, radio engines, USB bridge, protocol and tests.
-- `host/` contains the desktop UI, command-line checks, offline registries and decoders.
-- `cc254x_sdcc_fork/` contains the required USB sources from [Creo2005/cc254x_sdcc](https://github.com/Creo2005/cc254x_sdcc/tree/72bbaf879ce65fad29efb3f72390bce476eac84a). Thanks to [Grapsus](https://github.com/Grapsus/cc254x_sdcc) and [Pololu](https://github.com/pololu/wixel-sdk).
-
-Private development snapshot. No new distribution license is granted. Review the original terms for the radio images, device headers, USB code, registries and dependencies before redistribution. See [data sources](host/assets/SOURCES.txt) and [Nordic license](host/assets/Nordic-LICENSE.txt).
