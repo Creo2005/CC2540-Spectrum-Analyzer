@@ -1,0 +1,51 @@
+name: Experimental macOS GUI
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: macOS ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: Intel
+            runner: macos-15-intel
+            target: x86_64-apple-darwin
+          - arch: ARM64
+            runner: macos-15
+            target: aarch64-apple-darwin
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install Rust target
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup target add --toolchain stable '${{ matrix.target }}'
+          rustc +stable --version
+          uname -m
+      - name: Rust tests
+        run: cargo +stable test --locked --manifest-path host/Cargo.toml --target '${{ matrix.target }}' --lib --bins
+      - name: Build GUI
+        run: cargo +stable build --release --locked --manifest-path host/Cargo.toml --target '${{ matrix.target }}' --bin cc2540-gui
+      - name: Package executable
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p package
+          cp 'host/target/${{ matrix.target }}/release/cc2540-gui' package/
+          chmod +x package/cc2540-gui
+          file package/cc2540-gui
+          cp README.md README.uk.md package/
+          (cd package && shasum -a 256 cc2540-gui > SHA256SUMS.txt)
+          ditto -c -k --keepParent package 'CC2540-GUI-macOS-${{ matrix.arch }}.zip'
+      - uses: actions/upload-artifact@v6
+        with:
+          name: CC2540-GUI-macOS-${{ matrix.arch }}
+          path: CC2540-GUI-macOS-${{ matrix.arch }}.zip
+          if-no-files-found: error
+          retention-days: 14
